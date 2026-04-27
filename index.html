@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Town: Hidden Object — Find every clue in town</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --parchment: #f4ede4;
+            --ink: #2c2419;
+            --ink-soft: #4a3f32;
+            --burgundy: #6b2d3c;
+            --burgundy-light: #8f4558;
+            --moss: #3d5a4a;
+            --gold: #b8860b;
+            --gold-soft: #c9a227;
+            --card: #fffdf8;
+            --shadow: rgba(44, 36, 25, 0.12);
+        }
+
+        body {
+            font-family: 'Source Sans 3', system-ui, sans-serif;
+            background: var(--parchment);
+            color: var(--ink-soft);
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 120% 80% at 50% -20%, rgba(200, 170, 120, 0.18) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.06'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        .ribbon {
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            color: var(--moss);
+            margin-bottom: 20px;
+        }
+
+        .scene {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin: 0 auto 28px;
+            max-width: 320px;
+        }
+
+        .loupe {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid var(--gold);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.4) 0%, rgba(212, 196, 170, 0.35) 100%);
+            box-shadow:
+                inset 0 0 0 1px rgba(44, 36, 25, 0.08),
+                0 8px 24px var(--shadow);
+            position: relative;
+        }
+
+        .loupe::after {
+            content: '';
+            position: absolute;
+            right: -28px;
+            bottom: -24px;
+            width: 14px;
+            height: 52px;
+            background: linear-gradient(180deg, var(--gold-soft), #8a7020);
+            border-radius: 0 0 4px 4px;
+            transform: rotate(38deg);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .town-silhouette {
+            flex: 1;
+            min-height: 72px;
+            max-width: 200px;
+            background: linear-gradient(180deg, var(--burgundy-light) 0%, var(--burgundy) 100%);
+            border-radius: 4px 4px 0 0;
+            clip-path: polygon(0% 100%, 0% 40%, 12% 40%, 12% 25%, 18% 25%, 18% 55%, 25% 55%, 25% 15%, 32% 15%, 32% 45%, 40% 45%, 40% 30%, 48% 30%, 48% 60%, 55% 60%, 55% 20%, 62% 20%, 62% 50%, 70% 50%, 70% 35%, 78% 35%, 78% 65%, 88% 65%, 88% 45%, 100% 45%, 100% 100%);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        h1 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: clamp(1.75rem, 5vw, 2.2rem);
+            font-weight: 800;
+            color: var(--ink);
+            text-align: center;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        h1 em {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--burgundy);
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--moss);
+            margin-bottom: 24px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .chip {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid rgba(107, 45, 60, 0.2);
+            color: var(--burgundy);
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px 22px;
+            box-shadow: 0 2px 20px var(--shadow);
+            border: 1px solid rgba(44, 36, 25, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .card p {
+            font-size: 1.02rem;
+        }
+
+        .card p + p {
+            margin-top: 14px;
+        }
+
+        .card strong {
+            color: var(--ink);
+        }
+
+        h2 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 1.1rem;
+            color: var(--burgundy);
+            margin: 0 0 12px 0;
+            font-weight: 600;
+        }
+
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .card li {
+            position: relative;
+            padding: 8px 0 8px 24px;
+            font-size: 0.98rem;
+            border-bottom: 1px dashed rgba(74, 63, 50, 0.15);
+        }
+
+        .card li:last-child {
+            border-bottom: none;
+        }
+
+        .card li::before {
+            content: '◇';
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-size: 0.85rem;
+        }
+
+        .cta {
+            display: block;
+            text-align: center;
+            margin-top: 28px;
+            padding: 16px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fffef9;
+            background: linear-gradient(180deg, var(--burgundy-light) 0%, var(--burgundy) 100%);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 14px rgba(107, 45, 60, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(107, 45, 60, 0.3);
+        }
+
+        .foot {
+            margin-top: 28px;
+            text-align: center;
+        }
+
+        .foot a {
+            color: var(--burgundy);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(107, 45, 60, 0.35);
+        }
+
+        .foot a:hover {
+            color: var(--moss);
+            border-color: var(--moss);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <p class="ribbon">iPhone &amp; iPad</p>
+
+        <div class="scene" aria-hidden="true">
+            <div class="town-silhouette" title=""></div>
+            <div class="loupe"></div>
+        </div>
+
+        <h1>Real Town: <em>Hidden Object</em></h1>
+        <p class="tagline">Step into a hand-crafted town and search every corner.</p>
+
+        <div class="chips">
+            <span class="chip">Puzzle &amp; adventure</span>
+            <span class="chip">Find hidden items</span>
+            <span class="chip">Relaxing pace</span>
+        </div>
+
+        <div class="card">
+            <p><strong>Each scene is a little story on its own.</strong> Real Town: Hidden Object drops you into charming streets, cozy rooms, and sunlit plazas where the things you need are never quite where you first look. Use your list, your eye for detail, and a bit of patience to clear objectives and move the tale forward—one found object at a time.</p>
+        </div>
+
+        <div class="card">
+            <h2>What you can expect</h2>
+            <ul>
+                <li><strong>Layered views:</strong> Tidy shelves, busy windows, and cluttered desks reward careful panning and zooming.</li>
+                <li><strong>Object lists &amp; goals:</strong> Track what you are hunting so every tap feels purposeful, not random.</li>
+                <li><strong>Town atmosphere:</strong> A warm, illustrated setting built around exploration and discovery.</li>
+                <li><strong>Play in short sessions:</strong> Perfect when you have a few minutes to unwind and focus.</li>
+            </ul>
+        </div>
+
+        <a href="https://apps.apple.com/us/app/real-town-hidden-object/id1033077192?uo=4" class="cta" target="_blank" rel="noopener noreferrer">Get Real Town on the App Store</a>
+
+        <div class="foot">
+            <a href="privacy.html">Player privacy</a>
+        </div>
+    </div>
+</body>
+
+</html>
